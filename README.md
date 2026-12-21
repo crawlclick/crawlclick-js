@@ -1,5 +1,8 @@
 # @crawlclick/sdk
 
+[![CI](https://github.com/crawlclick/crawlclick-js/actions/workflows/ci.yml/badge.svg)](https://github.com/crawlclick/crawlclick-js/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/crawlclick/crawlclick-js)](LICENSE)
+
 The CrawlClick integration SDK for Node.js 22 or later. It is TypeScript, ships its own types,
 and has **no runtime dependencies**: only `fetch`, `node:crypto`, `node:net` and `node:dns`.
 
@@ -139,6 +142,14 @@ npm run build
 Behaviour is ported from the reference code on [docs.crawlclick.com](https://docs.crawlclick.com/),
 which is kept in step with the CrawlClick API. If this SDK and the docs disagree, the docs are right:
 please open an issue.
+
+## Releasing
+
+1. Record changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+2. To release, rename that section to `## [X.Y.Z] - YYYY-MM-DD` and merge it.
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The release workflow publishes a GitHub Release with that changelog section as its notes, and fails if the section is missing.
 
 ## License
 
