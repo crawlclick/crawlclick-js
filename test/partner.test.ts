@@ -84,6 +84,13 @@ describe('receipt signing', () => {
     assert.throws(() => signReceipt(ZERO_SEED + '=', 'x'), /base64url/);
   });
 
+  it('returns false for a malformed public key instead of throwing', () => {
+    const keys = [ZERO_PUB + '=', ZERO_PUB.slice(0, 42) + '+', ZERO_PUB.slice(0, 42) + '/', ''];
+    for (const key of keys) {
+      assert.equal(verifyReceipt(key, VECTOR_ID, VECTOR_SIG), false);
+    }
+  });
+
   it('validates key ids', () => {
     assert.ok(isValidKeyId('acme-receipts-2026.12_a'));
     assert.ok(!isValidKeyId(''));
