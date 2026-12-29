@@ -12,6 +12,7 @@ import {
   type Fill,
   type ServeLogEntry,
 } from '../src/index.js';
+import { retryAfterMs } from '../src/internal.js';
 import { bodyOf, fakeClock, headersOf, json, scriptedFetch } from './helpers.js';
 
 // The published test vector (docs.crawlclick.com/partners/receipts/#test-vector).
@@ -206,6 +207,16 @@ describe('PartnerClient.confirm', () => {
     assert.deepEqual(clock.sleeps, [7000]);
   });
 
+  it('honours Retry-After when it is an HTTP date', async () => {
+    const retryAt = new Date(T0 + 10_000).toUTCString();
+    const { partner, clock } = client([
+      new Response(null, { status: 503, headers: { 'retry-after': retryAt } }),
+      json(202, { recorded: true }),
+    ]);
+    assert.equal(await partner.confirm(FILL), 'recorded');
+    assert.deepEqual(clock.sleeps, [10_000]);
+  });
+
   it('gives up 30 seconds before expires_at', async () => {
     // 60 s of life left: waits 1+2+4+8+16 = 31 s, then 32 s would cross the 30 s margin.
     const fill = { ...FILL, expires_at: T0 / 1000 + 60 };
@@ -223,6 +234,25 @@ describe('PartnerClient.confirm', () => {
     assert.equal(await partner.confirm(fill), 'gave_up');
     assert.ok(clock.sleeps.includes(60_000));
     assert.ok(clock.sleeps.every((ms) => ms <= 60_000));
+  });
+});
+
+describe('retryAfterMs', () => {
+  it('parses delay-seconds', () => {
+    assert.equal(retryAfterMs('7', T0), 7000);
+    assert.equal(retryAfterMs('0', T0), 0);
+  });
+
+  it('parses an HTTP date relative to the injected clock', () => {
+    const retryAt = new Date(T0 + 10_000).toUTCString();
+    assert.equal(retryAfterMs(retryAt, T0), 10_000);
+  });
+
+  it('returns 0 for a past date or anything else', () => {
+    assert.equal(retryAfterMs(new Date(T0 - 10_000).toUTCString(), T0), 0);
+    assert.equal(retryAfterMs('soon', T0), 0);
+    assert.equal(retryAfterMs('', T0), 0);
+    assert.equal(retryAfterMs(null, T0), 0);
   });
 });
 

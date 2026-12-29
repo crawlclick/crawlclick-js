@@ -24,6 +24,7 @@ import {
   isRecord,
   parseJson,
   requireEnv,
+  retryAfterMs,
   systemClock,
   trimTrailingSlashes,
   type Clock,
@@ -332,7 +333,7 @@ export class PartnerClient {
     let delayMs = 1_000;
     for (let attempt = 1; ; attempt++) {
       let status = 0;
-      let retryAfterS = 0;
+      let retryAfterWaitMs = 0;
       let text = '';
       try {
         const response = await this.#fetch(`${this.baseUrl}/v1/decide/receipts`, {
@@ -342,7 +343,7 @@ export class PartnerClient {
           signal: AbortSignal.timeout(this.#receiptTimeoutMs),
         });
         status = response.status;
-        retryAfterS = Number(response.headers.get('retry-after')) || 0;
+        retryAfterWaitMs = retryAfterMs(response.headers.get('retry-after'), this.#clock.now());
         text = await response.text();
       } catch (error) {
         status = 0;
@@ -363,7 +364,7 @@ export class PartnerClient {
         // 400, 401 and 403 fail the same way every time. Fix the cause; do not resend.
         return 'refused';
       }
-      const waitMs = Math.max(delayMs, retryAfterS * 1_000);
+      const waitMs = Math.max(delayMs, retryAfterWaitMs);
       if (this.#clock.now() + waitMs > (fill.expires_at - this.#receiptMarginS) * 1_000) return 'gave_up';
       await this.#clock.sleep(waitMs);
       delayMs = Math.min(delayMs * 2, 60_000);
