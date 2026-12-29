@@ -178,11 +178,12 @@ export function signReceipt(receiptKey: string | KeyObject, decisionId: string):
 
 /** Check a receipt signature against a base64url public key, for testing your own signer. */
 export function verifyReceipt(publicKeyB64url: string, decisionId: string, signatureB64url: string): boolean {
-  const x = publicKeyB64url.trim();
-  if (fromBase64Url(x).length !== 32) return false;
-  const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x }, format: 'jwk' });
+  let key: KeyObject;
   let signature: Buffer;
   try {
+    const x = publicKeyB64url.trim();
+    if (fromBase64Url(x).length !== 32) return false;
+    key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x }, format: 'jwk' });
     signature = fromBase64Url(signatureB64url);
   } catch {
     return false;
