@@ -53,7 +53,7 @@ const signature = verifyWebBotAuth(registry, keys, { method: req.method, path: '
 A user-agent match is a claim, not an identity. The verifiers follow CrawlClick's own rules,
 including the ones that keep verification from switching off silently: an empty or failed range
 file keeps the previous list (pass `previous`), a key you do not hold is no evidence rather than a
-spoof, and a DNS error is no evidence rather than a refutation. See `examples/verify-crawlers.ts`.
+spoof, and a DNS error is no evidence rather than a refutation. See `examples/verify-crawlers.ts`, or `examples/express-middleware.ts` for an Express app.
 
 ## Check a publisher integration
 

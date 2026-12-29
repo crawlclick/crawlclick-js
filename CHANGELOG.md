@@ -5,6 +5,10 @@ and the package follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `examples/express-middleware.ts`: an Express middleware that tags each request with its verified AI agent in `req.crawlclick`.
+
 ### Fixed
 
 - `ConversionsClient.report` trims the click id and rejects malformed ids without calling the API (#16).

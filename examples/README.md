@@ -10,4 +10,5 @@ environment variables.
 | `app-backend.ts` | The backend routes the CrawlClick mobile SDKs call; keys stay on the server |
 | `conversion-postback.ts` | Advertiser landing page: keep `cc_click`, report the conversion server-side |
 | `verify-crawlers.ts` | Verify AI crawlers by published IP range and Web Bot Auth signature |
+| `express-middleware.ts` | Express middleware that tags each request with its verified AI agent (`req.crawlclick`) |
 | `check-integration.ts` | Publisher edge integration check |
