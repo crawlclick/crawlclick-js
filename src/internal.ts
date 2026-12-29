@@ -36,6 +36,16 @@ export function trimTrailingSlashes(url: string): string {
   return url.replace(/\/+$/, '');
 }
 
+/** Parse a Retry-After header (delay-seconds or HTTP date) into milliseconds to wait from `nowMs`. */
+export function retryAfterMs(header: string | null, nowMs: number): number {
+  if (!header) return 0;
+  const value = header.trim();
+  if (/^\d+$/.test(value)) return Number(value) * 1_000;
+  const at = Date.parse(value);
+  if (Number.isNaN(at)) return 0;
+  return Math.max(0, at - nowMs);
+}
+
 /** Parse a response body as JSON, or return undefined when it is empty or not JSON. */
 export function parseJson(text: string): unknown {
   if (!text) return undefined;
