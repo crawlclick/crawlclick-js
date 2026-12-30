@@ -5,6 +5,10 @@ and the package follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `examples/express-middleware.ts`: an Express middleware that tags each request with its verified AI agent in `req.crawlclick`.
+
 ### Fixed
 
 - `ConversionsClient.report` trims the click id and rejects malformed ids without calling the API (#16).
@@ -19,6 +23,7 @@ and the package follows [Semantic Versioning](https://semver.org/).
 
 - Use Node.js to clean build and test output so installing the SDK from GitHub works on Windows without Unix tools (#6).
 
+- `PartnerClient.confirm` honours a `Retry-After` given as an HTTP date (#14).
 - `verifyReceipt` returns `false` for a malformed public key instead of throwing (#12).
 
 ## [0.1.0] — 2026-12-13
