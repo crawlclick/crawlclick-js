@@ -8,6 +8,7 @@ and the package follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `examples/express-middleware.ts`: an Express middleware that tags each request with its verified AI agent in `req.crawlclick`.
+- Property tests for `IpRanges` and `parsePublishedRanges` using fast-check (#2).
 
 ### Fixed
 
